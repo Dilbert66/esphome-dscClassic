@@ -47,6 +47,10 @@ external_components:
   #- source: my_components # uncomment to use a local copy of the components directory
     components: [dsc_classic_alarm_panel]
     refresh: 10min
+  ## Only for the web page, see web_keypad below
+  #- source: github://Dilbert66/esphome-components@main
+  #  components: [web_keypad, mg_lib]
+  #  refresh: 10min
 
 esphome:
   name: $name
@@ -80,6 +84,16 @@ safe_mode:
 ota:
   password: !secret ota_password
   platform: esphome
+
+## Optional: a web page with a keypad and all sensors, see "Web page" in the README. Remove the # to use it.
+#web_keypad:
+#  port: 80
+#  auth:
+#    username: !secret web_username
+#    password: !secret web_password # at least 8 characters
+#    encryption: true
+#  config_url: https://dilbert66.github.io/config_files/config_dsc_classic.yml
+#  js_url: https://dilbert66.github.io/js_files/www_v3.js
 
 # The id tells what a sensor shows. To use another id, set the type with "id_code:" instead.
 binary_sensor:

@@ -18,9 +18,10 @@ example that it uses.
 - Status of the panel: ready, armed, alarm, fire and trouble
 - A keypad display, made from the lights of the panel
 - Arm, disarm and send keys
+- A [web page](#web-page) with a keypad, also without Home Assistant
 
-The sensor ids and actions are the same as those of the PowerSeries component, where the panel supports them. The
-`web_keypad` component doesn't support the Classic yet. See also [Limits of the Classic series](#limits-of-the-classic-series).
+The sensor ids and actions are the same as those of the PowerSeries component, where the panel supports them. See also
+[Limits of the Classic series](#limits-of-the-classic-series).
 
 ## Getting started
 
@@ -193,6 +194,20 @@ action: esphome.dscclassic_alarm_arm_away
 ```
 
 With MQTT, send `{"state": "A"}`, `{"state": "D", "code": "1234"}` or `{"keys": "*2"}` to `dscclassic/alarm/set`.
+
+### Web page
+
+The device can also show a keypad and all sensors on its own web page, without Home Assistant. This uses the
+[`web_keypad`](https://github.com/Dilbert66/esphome-components#web-keypad) component. In [`DscClassicAlarm.yaml`](DscClassicAlarm.yaml), remove the `#`
+in front of the lines of `web_keypad:` and of its source under `external_components:`. Then add `web_username` and
+`web_password` to your secrets. The page is at `http://` followed by the IP address of the device.
+
+The STAY, AWAY and NIGHT buttons must be held for 2 seconds. They arm with `accesscode`. To disarm, enter your code.
+
+Without Home Assistant, also remove the `api:` section. Otherwise the device restarts every 15 minutes, because nothing
+connects to it.
+
+The page is for your local network only. Don't open it to the internet.
 
 ## Limits of the Classic series
 
