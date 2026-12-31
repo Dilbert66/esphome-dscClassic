@@ -60,8 +60,23 @@ static inline __attribute__((always_inline)) void isrWritePin(uint8_t pin, bool 
 #define ISR_LOCK() portENTER_CRITICAL_ISR(&mux_)
 #define ISR_UNLOCK() portEXIT_CRITICAL_ISR(&mux_)
 #else
-#define isrReadPin(pin) (digitalRead(pin) == HIGH)
-#define isrWritePin(pin, level) digitalWrite(pin, level)
+// The same for the ESP8266: digitalWrite() calls stopWaveform() and _stopPWM(), which ESPHome replaces with functions
+// in flash. Not inline, because there is little instruction RAM.
+static __attribute__((noinline)) bool IRAM_ATTR isrReadPin(uint8_t pin)
+{
+  return pin < 16 ? (GPI >> pin) & 1 : GP16I & 1;
+}
+
+static __attribute__((noinline)) void IRAM_ATTR isrWritePin(uint8_t pin, bool level)
+{
+  if (pin >= 16)
+    GP16O = level;
+  else if (level)
+    GPOS = 1UL << pin;
+  else
+    GPOC = 1UL << pin;
+}
+
 #define ISR_LOCK()
 #define ISR_UNLOCK()
 #endif
